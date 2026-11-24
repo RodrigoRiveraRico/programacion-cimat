@@ -29,6 +29,7 @@ class Nodo{
 class BST {
 private:
     Nodo* raiz; /**< Miembro : Apuntador a la raíz */
+    int N;      /**< Miembro: Total de nodos */
 
     // Función recursiva para insertar un nuevo nodo.
     // No se permiten datos repetidos en el árbol.
@@ -37,6 +38,7 @@ private:
         // Caso base : insertar nodo
         if(root == nullptr){
             root = new Nodo(val);
+            N++;
             return;
         }
         // Insertar a la izquierda
@@ -102,9 +104,100 @@ private:
         root = nullptr;
     }
     
+    // Función que obtiene el k-ésimo elemento más pequeño, indexado desde 1
+    Item buscarKesimoRecursivo(const Nodo* root, int k){
+
+        // Rango (indexado desde 1)
+        int c = root->izq_cont + 1;
+
+        // Valor del k-ésimo elemento más pequeño
+        Item valor;
+
+        if(k == c){
+            valor = root->dat;
+        }
+
+        if(k <= root->izq_cont){
+            valor = buscarKesimoRecursivo(root->izq, k);
+        }
+
+        if(k > c){
+            valor = buscarKesimoRecursivo(root->der, k-c);
+        }
+
+        return valor;
+    }
+
+    // Función que busca un nodo en el árbol para eliminarlo
+    int buscarYEliminarRecursivo(Nodo*& root, Item valor){
+
+        // Buscamos propagar 0 (cero) si no se eliminó ningún nodo
+        // Buscamos propagar 1 (uno) si se eliminó el nodo
+
+        if(root == nullptr){
+            return 0;
+        }
+
+        if(valor == root->dat){
+            eliminarNodo(root);
+            N--;
+            return 1;
+        }
+        else if(valor < root->dat){
+            int eliminado = buscarYEliminarRecursivo(root->izq, valor);
+            root->izq_cont -= eliminado;
+            return eliminado;
+        }
+        else{
+            return buscarYEliminarRecursivo(root->der, valor);
+        }
+
+    }
+
+    // Función para eliminar un nodo
+    void eliminarNodo(Nodo*& nodo){
+
+        // Si tiene un hijo o es nodo hoja
+        if(nodo->izq == nullptr){
+            Nodo* temp = nodo;
+            nodo = nodo->der;
+            delete temp;
+        }
+
+        else if(nodo->der == nullptr){
+            Nodo* temp = nodo;
+            nodo = nodo->izq;
+            delete temp;
+        }
+
+        // Entonces tiene dos hijos
+        else{
+            nodo->dat = eliminarMinimoRecursivo(nodo->der);
+        }
+    }
+
+    // Función que elimina el nodo mínimo de un sub-árbol
+    Item eliminarMinimoRecursivo(Nodo*& nodo){
+
+        if(nodo->izq == nullptr){
+
+            Nodo* temp = nodo;
+            Item valor = nodo->dat;
+
+            nodo = nodo->der;
+            delete temp;
+
+            return valor;
+        }
+
+        Item valor_minimo = eliminarMinimoRecursivo(nodo->izq);
+        nodo->izq_cont--;
+        return valor_minimo;
+    }
+
 public:
     // Constructor del Árbol BST
-    BST() { raiz = nullptr; }
+    BST() : raiz(nullptr), N(0) {}
 
     // Destructor del Árbol BST
     ~BST() { liberarArbol(raiz); }
@@ -130,28 +223,70 @@ public:
         imprimirPreorderRecursivo(raiz);
     }
 
-    void getizq(){
-        std::cout << raiz->izq_cont << "\n";
+    // Función que imprime el k-ésimo elemento más pequeño (indexado desde 1)
+    void buscarKesimo(int k){
+        if(k > N || k <= 0){
+            std::cout << "Fuera de rango\n";
+        }
+        else{
+            std::cout << buscarKesimoRecursivo(raiz, k) << std::endl;
+        }
     }
+
+    // Función que elimina un nodo en caso de que exista
+    void eliminar(Item valor){
+        buscarYEliminarRecursivo(raiz, valor);
+    }
+
 };
 
 int main(){
 
-    // Cantidad de elementos a insertar
-    size_t n;
-    std::cin >> n;
-
-    // Init del árbol
     BST mi_arbol = BST();
 
-    // Inserciones
-    for(size_t i=0; i<n; i++){
-        Item input;
-        std::cin >> input;
-        mi_arbol.insertar(input);
+    // Cantidad de operaciones sobre el árbol
+    int q;
+    std::cin >> q;
+
+    char accion;
+    Item dato;
+    int k;
+
+    for(int i=0; i<q; i++){
+
+        std::cin >> accion;
+
+        if(accion=='I'){
+            std::cin >> dato;
+            mi_arbol.insertar(dato);
+        }
+        else if(accion=='B'){
+            std::cin >> dato;
+            mi_arbol.eliminar(dato);
+        }
+        else if(accion=='K'){
+            std::cin >> k;
+            mi_arbol.buscarKesimo(k);
+        }
+        
     }
-
-    mi_arbol.getizq();
-
-    return 0;
 }
+
+/*
+    mi_arbol.insertar(8);
+    mi_arbol.insertar(4);
+    mi_arbol.insertar(12);
+    mi_arbol.insertar(2);
+    mi_arbol.insertar(6);
+    mi_arbol.insertar(10);
+    mi_arbol.insertar(14);
+    mi_arbol.insertar(1);
+    mi_arbol.insertar(3);
+    mi_arbol.insertar(5);
+    mi_arbol.insertar(7);
+    mi_arbol.insertar(9);
+    mi_arbol.insertar(11);
+    mi_arbol.insertar(13);
+    mi_arbol.insertar(15);
+
+*/
