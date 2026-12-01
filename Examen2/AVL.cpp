@@ -260,6 +260,9 @@ private:
         return valor_minimo;
     }    
 
+    // Función recursiva que obtiene el k-ésimo menor
+    // Si return es true  : valor es el k-ésimo menor
+    // Si return es false : valor no contiene al k-ésimo menor
     bool seleccionarRecursivo(Nodo* root, int k, Item& valor){
 
         if(root == nullptr || k < 1 || k > root->tam){
@@ -309,6 +312,7 @@ private:
 
         imprimirInorderRecursivo(root->der);
     }
+    
     // Función recursiva para liberar todo el árbol
     void liberarArbol(Nodo*& root){
         // Si no se está apuntando a ningún nodo
@@ -328,19 +332,23 @@ private:
     
 public:
     // Constructor del Árbol AVL
-    ArbolAVL() { raiz = nullptr; }
+    ArbolAVL() : raiz(nullptr) {}
 
     // Destructor del Árbol AVL
     ~ArbolAVL() { liberarArbol(raiz); }
 
     // El usuario solo necesita poner el valor del nuevo nodo
+    // O(log n)
     void insertar(Item val){
         insertarRecursivo(raiz, val);
     }
+    // O(log n)
     bool eliminar(Item val){
         return eliminarRecursivo(raiz, val);
     }
+    // O(log n)
     bool buscar(Item val){
+        // Algoritmo iterativo
 
         Nodo* actual = raiz;
 
@@ -360,25 +368,27 @@ public:
         return false;
     }
 
-    // Imprimir Árbol en preorder
+    // O(n)
     void imprimirPreorder() {
         imprimirPreorderRecursivo(raiz);
         std::cout << "\n";
     }
+    // O(n)
     void imprimirInorder(){
-
         imprimirInorderRecursivo(raiz);
-
         std::cout << "\n";
     }
 
+    // O(1)
     int size(){
         return getTam(raiz);
     }
+    // O(1)
     int altura(){
         return getAltura(raiz);
     }
 
+    // O(log n)
     bool minimo(Item& valor){
 
         if(raiz == nullptr){
@@ -395,7 +405,7 @@ public:
 
         return true;
     }
-
+    // O(log n)
     bool maximo(Item& valor){
 
         if(raiz == nullptr){
