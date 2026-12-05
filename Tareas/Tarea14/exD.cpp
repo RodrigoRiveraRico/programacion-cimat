@@ -68,17 +68,6 @@ private:
         }
     }
 
-    void imprimirInorderRecursivo(Nodo* root){
-        
-        if(root==nullptr){
-            return;
-        }
-
-        imprimirInorderRecursivo(root->izq);
-        std::cout << root->dat << " ";
-        imprimirInorderRecursivo(root->der);
-    }
-
     void preOrderIterativo(Nodo* root){
 
         if(root == nullptr){
@@ -86,20 +75,69 @@ private:
         }
         
         // ini stack
-        std::stack<Nodo*> recorrido;
+        std::stack<Nodo*> st;
 
-        recorrido.push(root);
+        st.push(root);
 
-        while(!recorrido.empty()){
-            
+        while(!st.empty()){
+            Nodo* nodo = st.top();
+            st.pop();
+            std::cout << nodo->dat << " ";
+
+            if(nodo->der != nullptr){
+                st.push(nodo->der);
+            }
+
+            if(nodo->izq != nullptr){
+                st.push(nodo->izq);
+            }
         }
-
-
     }
 
-    void inOrderIterativo(){}
+    void inOrderIterativo(Nodo* root){
+        
+        std::stack<Nodo*> st;
 
-    void postOrderIterativo(){}
+        Nodo* nodo = root;
+
+        while(nodo != nullptr || !st.empty()){
+
+            while(nodo != nullptr){
+                st.push(nodo);
+                nodo = nodo->izq;
+            }
+
+            nodo = st.top();
+            st.pop();
+            std::cout << nodo->dat << " ";
+
+            nodo = nodo->der;
+        }
+    }
+
+    void postOrderIterativo(Nodo* root) {
+        std::stack<Nodo*> st;
+        Nodo* nodo = root;
+        Nodo* ultimoVisitado = nullptr;
+
+        while (nodo != nullptr || !st.empty()) {
+            while (nodo != nullptr) {
+                st.push(nodo);
+                nodo = nodo->izq;
+            }
+
+            Nodo* tope = st.top();
+
+            if (tope->der != nullptr && tope->der != ultimoVisitado) {
+                nodo = tope->der;
+            } else {
+                st.pop();
+                std::cout << tope->dat << " ";
+                ultimoVisitado = tope;
+                nodo = nullptr;        
+            }
+        }
+    }
 
 public:
     BST() : raiz(nullptr) {}
@@ -109,38 +147,39 @@ public:
         insertarIterativo(raiz, val);
     }
 
-    void imprimirInorder(){
-        imprimirInorderRecursivo(raiz);
-        std::cout << "\n";
-    }
-
     // Métodos iterativos a desarrollar utilizando std::stack
     void preOrder(){
         preOrderIterativo(raiz);
+        std::cout << std::endl;
     }
     void inOrder(){
-        inOrderIterativo();
+        inOrderIterativo(raiz);
+        std::cout << std::endl;
     }
     void postOrder(){
-        postOrderIterativo();
+        postOrderIterativo(raiz);
+        std::cout << std::endl;
     }
 };
 
 
 int main(){
 
-
     // ini del BST
     BST mi_arbol;
 
-    mi_arbol.insertar(15);
-    mi_arbol.insertar(10);
-    mi_arbol.insertar(25);
-    mi_arbol.insertar(10);
-    mi_arbol.insertar(5);
-    mi_arbol.insertar(20);
+    int n;
+    std::cin >> n;
 
-    mi_arbol.imprimirInorder();
+    for(int i=0; i<n; i++){
+        Item dato;
+        std::cin >> dato;
+        mi_arbol.insertar(dato);
+    }
+
+    mi_arbol.preOrder();
+    mi_arbol.inOrder();
+    mi_arbol.postOrder();    
 
     return 0;
 }
