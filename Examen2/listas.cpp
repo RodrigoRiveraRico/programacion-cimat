@@ -20,83 +20,6 @@ class Nodo{
 };
 
 /**
- * @brief Nodo Visitado
- * 
- * Nodos para lista simplemente ligada. 
- * Para guardar direcciones de memoria de nodos visitados.
- */
-class NodoVisitado{
-    public:
-    Nodo* direccion_nodo;       /**< Dirección de Nodo */
-    NodoVisitado* next;         /**< NodoVisitado siguiente */
-
-    // Constructor
-    NodoVisitado(Nodo* ptr) : direccion_nodo(ptr), next(nullptr) {}
-};
-
-/**
- * @brief Lista simplemente ligada
- *
- * Lista de nodos visitados
- */
-class ListaVisitados{
-private:
-    NodoVisitado* head;     /**< Apuntador al primer nodo de la lista */
-    NodoVisitado* tail;     /**< Apuntador al último nodo de la lista */
-
-public:
-    // Constructor
-    ListaVisitados() : head(nullptr), tail(nullptr) {}
-
-    // Destructor
-    ~ListaVisitados(){
-        clear();
-    }
-
-    // Vaciar lista O(n)
-    void clear(){
-        while(head != nullptr){
-            NodoVisitado* aux = head;
-            head = head->next;
-            delete aux;
-        }
-
-        tail = nullptr;
-    }
-
-    // Buscar dirección de memoria O(n)
-    bool find(Nodo* ptr){
-        NodoVisitado* aux = head;
-
-        while(aux != nullptr){
-            if(aux->direccion_nodo == ptr){
-                return true;
-            }
-            aux = aux->next;
-        }
-
-        return false;
-    }
-
-    // Añadir dirección de memoria O(1)
-    void add(Nodo* ptr){
-
-        NodoVisitado* nuevo = new NodoVisitado(ptr);
-
-        // Caso : lista vacía
-        if(head == nullptr){
-            head = nuevo;
-            tail = nuevo;
-            return;
-        }
-
-        // Caso: lista no vacía
-        tail->next = nuevo;
-        tail = nuevo;
-    }
-};
-
-/**
  * @brief Lista simplemente ligada
  * 
  * Lista de nodos
@@ -184,34 +107,33 @@ public:
         aux->next = nodo;
     }
 
-    // Función para detectar ciclos O(n^2)
+    // Función para detectar ciclos O(n)
     bool detectarCiclo(){
 
-    // Lista de nodos visitados
-    ListaVisitados visitados;
+        // índice lento : avanza un nodo por iteración
+        Nodo* lento = head;
 
-    // Apuntador auxiliar
-    Nodo* aux = head;
+        // índice rápido : avanza dos nodos por iteración
+        Nodo* rapido = head;
 
-    // Recorrer lista original
-    while(aux != nullptr){
+        // Si el índice rápido todavía está sobre la lista 
+        // o puede moverse sobre ella
+        while(rapido != nullptr && rapido->next != nullptr){
 
-        // Verificar si ya visitamos este nodo
-        if(visitados.find(aux) == true){
-            return true;
+            // Primero mover el índice lento
+            lento = lento->next;
+
+            // Mover índice rápido
+            rapido = rapido->next->next;
+
+            // Si las direcciones de memoria coinciden : hay ciclo
+            if(lento == rapido){
+                return true;
+            }
         }
 
-        // Registrar nodo visitado
-        visitados.add(aux);
-
-        // Avanzar al siguiente nodo
-        aux = aux->next;
+        return false;
     }
-
-    // No se encontró ningún ciclo
-    return false;
-}
-
 };
 
 
