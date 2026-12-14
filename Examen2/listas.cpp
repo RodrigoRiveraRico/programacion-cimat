@@ -27,23 +27,59 @@ class Nodo{
 class my_list {
 private:
   Nodo *head;   /**< Apuntador al primer nodo de la lista */
+  Nodo *tail;   /**< Apuntador al último nodo de la lista */
 public:
     // Constructor
-    my_list() : head(nullptr) {}
+    my_list() : head(nullptr), tail(nullptr) {}
     // Destructor
     ~my_list() {clear();}
 
-    // Función para vaciar toda la lista O(n)
-    void clear() {
-        // Eliminamos nodo por nodo desde el nodo en head hasta el nodo en tail.
-        while(head != nullptr){
-            Nodo *aux = head;
-            head = head->next;
-            delete aux;
+    // Función para vaciar toda la lista
+    // OJO: Hay que tratar el caso de que la lista esté ciclada
+    void clear(){
+
+    // Detectar ciclo
+    Nodo* lento = head;
+    Nodo* rapido = head;
+
+    while(rapido != nullptr && rapido->next != nullptr){
+
+        lento = lento->next;
+        rapido = rapido->next->next;
+
+        if(lento == rapido){
+
+            // Encontrar inicio del ciclo
+            lento = head;
+
+            while(lento != rapido){
+                lento = lento->next;
+                rapido = rapido->next;
+            }
+
+            // Buscar último nodo del ciclo
+            Nodo* aux = lento;
+
+            while(aux->next != lento){
+                aux = aux->next;
+            }
+
+            // Romper ciclo
+            aux->next = nullptr;
+
+            break;
         }
     }
 
-    // Función para añadir un nuevo nodo al final de la lista O(n)
+    // Liberar memoria
+    while(head != nullptr){
+        Nodo* aux = head;
+        head = head->next;
+        delete aux;
+    }
+}
+
+    // Función para añadir un nuevo nodo al final de la lista O(1)
     void add(Item val){
         // Nuevo nodo
         Nodo* nuevo = new Nodo(val);
@@ -51,19 +87,12 @@ public:
         // Caso : lista vacía
         if(head==nullptr){
             head = nuevo;
+            tail = nuevo;
             return;
         }
 
-        // Apuntador auxiliar
-        Nodo* aux = head;
-
-        // Nos movemos nodo por nodo hasta llegar al final de la lista
-        while(aux->next != nullptr){
-            aux = aux->next;
-        }
-
-        // Añadir nuevo nodo
-        aux->next = nuevo;
+        tail->next = nuevo;
+        tail = nuevo;
     }
 
     // Función para imprimir la lista O(n)
@@ -178,7 +207,3 @@ int main(){
     
     return 0;
 }
-
-/*
-8  10 20 30 40 50 60 70 80 
-*/
